@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ka">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MuseumGeo: 7-საათიანი გეგმა</title>
+<style>
+:root{--page:#F5F0E8;--card:#FBF8F3;--sand:#E3D6C6;--line:#D3C1AC;--ink:#2A211C;--earth:#5C4A3C;--green:#2E6B3F;--red:#B3261E}
+*{box-sizing:border-box}
+body{margin:0;background:var(--page);color:var(--ink);font:16px/1.55 Manrope,"Noto Sans Georgian","Noto Sans",system-ui,sans-serif}
+main{max-width:900px;margin:0 auto;padding:32px 20px 96px}
+h1{font-size:32px;line-height:1.25;margin:0 0 8px}
+h2{font-size:24px;margin:48px 0 4px}
+p{margin:0}.sub{color:var(--earth)}
+.bar{position:sticky;top:0;z-index:2;background:var(--ink);color:#F0E8DC}
+.bar>div{max-width:900px;margin:0 auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 24px;align-items:center}
+.bar b{font-variant-numeric:tabular-nums}
+.track{flex:1 1 160px;height:8px;background:#5C4A3C}.track i{display:block;height:100%;width:0;background:#D3C1AC}
+button{font:inherit;min-height:44px;padding:8px 16px;border:1px solid var(--line);background:transparent;color:inherit;cursor:pointer}
+button:hover{background:rgba(211,193,172,.25)}
+:focus-visible{outline:3px solid #8A6F58;outline-offset:2px}
+.task{background:var(--card);border:1px solid var(--line);margin-top:16px;padding:20px 24px}
+.head{display:flex;flex-wrap:wrap;gap:4px 16px;align-items:baseline}
+.head h3{font-size:19px;margin:0;flex:1 1 260px}
+.min{font-weight:700;white-space:nowrap}
+.where{color:var(--earth);font-size:15px;margin:2px 0 8px}
+label{display:flex;gap:12px;padding:8px 0;cursor:pointer}
+input{width:20px;height:20px;margin:3px 0 0;flex:none;accent-color:var(--green)}
+label small{display:block;font-size:14px;color:var(--earth)}
+label:has(input:checked) span{color:#726455;text-decoration:line-through}
+label:has(input:checked) small{display:none}
+.task.done{border-color:var(--green)}.task.done .min{color:var(--green)}
+.cp{background:var(--ink);color:#F0E8DC;margin-top:16px;padding:16px 24px}
+.buf{background:var(--sand);margin-top:16px;padding:16px 24px}
+</style>
+</head>
+<body>
+<div class="bar"><div>
+<span>შესრულდა <b id="n"></b></span><span class="track"><i id="t"></i></span><span>დარჩა <b id="left"></b></span>
+<span>გავიდა <b id="clock">0:00</b></span><button id="go">დაწყება</button>
+</div></div>
+<main>
+<h1>MuseumGeo: 7-საათიანი გეგმა</h1>
+<p class="sub">მონიშნული თვითონ ინახება ამ ბრაუზერში. მიჰყევით ზემოდან ქვემოთ.</p>
+<div id="list"></div>
+<p style="margin-top:32px"><button id="reset">ყველაფრის თავიდან დაწყება</button></p>
+</main>
+<script>
+const D=[
+{h:'ნაწილი 1. რაც არის, სუფთად და სწორად',s:'1 საათი და 45 წუთი. ახალს ჯერ არაფერს ვამატებთ.'},
+{m:5,t:'Variables-ის ფანჯარა',w:'სად: ცარიელ ადგილას დააწკაპეთ, მარჯვნივ Variables',i:[
+['წაშალეთ ფერები: Amber/700, Amber/50, White','Primitives-ში. მარჯვენა ღილაკი, მერე Delete'],
+['წაშალეთ ფერები: Feedback/Warning, Feedback/Warning-Bg','Sematic-ში'],
+['წაშალეთ radius/md და radius/full','Spacing-ში'],
+['კოლექციის სახელი: Sematic → Semantic'],
+['space/120: ჩაწერეთ 120','Spacing-ში. ახლა შეცდომით 0 წერია']]},
+{m:3,t:'სტილების სია',w:'სად: ცარიელ ადგილას დააწკაპეთ, მარჯვნივ Styles',i:[
+['წაშალეთ ფერის სტილების საქაღალდე Foundation','300 სტილია, არსად გამოიყენება. Variables არ არის, სხვა სიაა'],
+['წაშალეთ ტექსტის სტილი Quote/Italic']]},
+{m:12,t:'Design System: ზედმეტის წაშლა',w:'სად: გვერდი 04 Design System, ზემოდან ქვემოთ',i:[
+['ნიმუშები: Amber და Warning ფერები, Quote/Italic, ზედმეტი radius','რაც წინა ორ ნაბიჯში წაშალეთ, მათი ნახატი გვერდზე ისევ დგას'],
+['17 იკონი','arrow-left, arrow-up-right, ticket, heart, external-link, mail, check-circle, info, user, museum, map, grid, list, bookmark, plus, loader, brush'],
+['Button: Secondary და Inverse რიგები, Focused სვეტი'],
+['Chip, Tab, Checkbox: Focused'],
+['Breadcrumb, Pagination, Empty state'],
+['Card / Artist და Card / Museum-ის Loading']]},
+{m:12,t:'Design System: გასწორება',w:'სად: იგივე გვერდი',i:[
+['Button: Outline-სა და Text-ის რიგებში Type გაასწორეთ','ახლა Hover, Pressed და Disabled-ს Type = Secondary უწერია'],
+['Input: დატოვეთ Default, Hover, Focused, Filled, Disabled და ერთი Error','Error-ს წითელი ჩარჩო: Feedback/Error'],
+['"Artists" წაშალეთ Header-იდან, Mobile menu-დან და Footer-იდან'],
+['ორივე Footer-ის ტექსტი: All museums in Georgia in one place.'],
+['სახელები: "Frame 12" → Nav link, "Frame 6" → Checkbox']]},
+{m:15,t:'ფერების მიბმა',w:'სად: იგივე გვერდი',i:[
+['მონიშნეთ მთლიანი Design System ჩარჩო და გახსენით Selection colors','მარჯვენა პანელში, ქვემოთ. თუ ყველა არ ჩანს, დააჭირეთ See all'],
+['თითო ფერზე აირჩიეთ იგივე სახელი ამ ფაილიდან','ერთი არჩევა ამ ფერს ყველგან ერთად ცვლის'],
+['Feedback/Warning → Feedback/Success, Warning-Bg → Success-Bg','ამით Badge "Free" ყვითლიდან მწვანე გახდება'],
+['უსახელო ფერებიც მიაბით','სადაც სახელის ნაცვლად კოდი წერია, მაგალითად #493B30. 14 ასეთი Button-შია'],
+['იგივე გაიმეორეთ გვერდით მდგომ ჩარჩოზე','იქ Input და Checkbox დევს']]},
+{m:15,t:'ტიპოგრაფიის მიბმა',w:'სად: იგივე გვერდი',i:[
+['მონიშნეთ ერთი ტექსტი, დააჭირეთ Ctrl + K და ჩაწერეთ: same text','აირჩიეთ Select all with same text properties. ყველა ასეთი ტექსტი ერთად მოინიშნება'],
+['მარჯვნივ, Typography-ში აირჩიეთ ამ ფაილის სტილი','სახელს ბოლოში ციფრი თუ აქვს, სხვა ფაილისაა. "Caption 12-16" → "Caption"'],
+['გაიმეორეთ 9 სტილზე','Heading/H1, Heading/H3, Mobile/H1, Body/Medium, Body/Small, Body/Small Strong, Label/Button, Label/Overline, Caption'],
+['Input-ის ტექსტი: Body/Medium'],
+['ლოგო Header-სა და Footer-ში: Heading/H4']]},
+{m:15,t:'დაშორებები და შიგნით ჩასმული კომპონენტები',w:'სად: იგივე გვერდი',i:[
+['Input, Button და ბარათები: padding და gap მიაბით Spacing-ს','მაგალითად, 16 → space/16'],
+['Header, Mobile menu, Checkbox, ბარათები: იკონები შეცვალეთ ამ ფაილისაზე','მონიშნეთ იკონი, მარჯვნივ დააჭირეთ მის სახელს და აირჩიეთ იგივე'],
+['Badge და Nav link: იგივე']]},
+{m:3,t:'შემოწმება',w:'სად: Variables და იგივე გვერდი',i:[
+['Action/Primary დროებით გააწითლეთ','ყველა Primary ღილაკი უნდა გაწითლდეს. მერე Ctrl + Z']]},
+{m:15,t:'Research',w:'სად: გვერდი 01 Research',i:[
+['Tbilisi → Georgia: სათაურის ქვეშ, Problem-სა და Target Users-ში','პერსონებში Tbilisi დატოვეთ'],
+['Target Users-ის ტექსტი ჩარჩოს შიგნით ჩადეთ','Layers-ში "Group 2" ჩააგდეთ "Reseaarch"-ში'],
+['Solution-იდან წაშალეთ "artist information"'],
+['"Empaty" → "Empathy"'],
+['ფერები: Selection colors-ით უახლოეს ცვლადზე'],
+['სათაურები: Heading. ტექსტი: Body/Medium ან Body/Small','დიდი ციფრები და MuseumGeo ისე დატოვეთ']]},
+{m:3,t:'Moodboard',w:'სად: გვერდი Moodboard',i:[
+['Inter → Manrope, "Inc" → "Ink"'],['ტექსტიდან წაშალეთ "artist information"']]},
+{m:5,t:'Sitemap და User Flow',w:'სად: გვერდი 02',i:[
+['ძველი წაშალეთ, ახალი ჩასვით'],['Selection colors-ით ფერები ამ ფაილისაზე შეცვალეთ']]},
+{m:2,t:'UI Screens და ვერსიის შენახვა',w:'სად: გვერდი 05',i:[
+['ძველი ეკრანები წაშალეთ, სურათები დატოვეთ'],['Ctrl + Alt + S, სახელი: სუფთა ფაილი']]},
+{c:'ფაილი სუფთაა',x:'ახალი მხოლოდ აქედან იწყება. თუ აგვიანებთ, გამოტოვეთ Research-ის ფერები და ტექსტის სტილები.'},
+{h:'ნაწილი 2. ახლის დამატება',s:'ყველგან მხოლოდ ამ ფაილის ფერები, სტილები და კომპონენტები.'},
+{m:25,t:'Wireframes',w:'სად: გვერდი 03',i:[['Home desktop, 1440: ხელით'],['Home mobile, 402: ხელით, desktop-ის მარჯვნივ'],['დანარჩენი 4 გვერდი: კოპირება']]},
+{m:15,t:'Visit card',w:'სად: გვერდი 04 Design System',i:[['საათები, ფასები, Get directions, რუკა, მისამართი'],['კომპონენტად აქციეთ: Ctrl + Alt + K']]},
+{m:45,t:'Home desktop',w:'სად: გვერდი 05. 12 სვეტი, კიდეებზე 80',i:[['Hero: Header Dark, სურათი, სათაური, ღილაკი'],['Explore museums: 3 Card / Museum'],['This week: 3 Card / Event'],['Museums by region: რუკა და სია'],['Newsletter: Input და Button'],['Footer']]},
+{c:'Home desktop მზადაა',x:'თუ აგვიანებთ: გამოტოვეთ რეგიონები და Newsletter.'},
+{m:25,t:'Museums desktop',w:'სად: გვერდი 05',i:[['Header Light და გვერდის სათაური'],['ფილტრები მარცხნივ, ბარათების ბადე მარჯვნივ'],['Footer']]},
+{m:30,t:'Museum Detail desktop',w:'სად: გვერდი 05',i:[['სახელი, მისამართი, ფოტოები'],['მარცხნივ ტექსტი და ექსპონატები, მარჯვნივ Visit card'],['Good to know'],['მსგავსი მუზეუმები და Footer']]},
+{m:20,t:'Events და Event Detail desktop',w:'სად: გვერდი 05',i:[['Events: Museums-ის ასლი, ბარათები Card / Event-ით'],['Event Detail: Museum Detail-ის ასლი, ახალი ტექსტი და სურათები']]},
+{c:'5-ვე desktop მზადაა',x:'თუ აგვიანებთ: გამოტოვეთ Good to know.'},
+{b:10},
+{m:25,t:'Home mobile',w:'სად: desktop-ის მარჯვნივ. კიდეებზე 16',i:[['Header Mobile და Hero'],['ბარათები გვერდზე გადასაწევი რიგით'],['რეგიონების სია, Newsletter, Footer Mobile']]},
+{m:30,t:'Museums და Museum Detail mobile',w:'სად: თავისი desktop-ის მარჯვნივ',i:[['Museums: ფილტრის ღილაკი, ბარათები ერთმანეთის ქვეშ'],['Museum Detail: ფოტო, სახელი, ტექსტი, Visit card, ექსპონატები']]},
+{m:15,t:'Events და Event Detail mobile',w:'სად: თავისი desktop-ის მარჯვნივ',i:[['Events: Museums mobile-ის ასლი, სხვა ბარათებით'],['Event Detail: Museum Detail mobile-ის ასლი, სხვა ტექსტით']]},
+{c:'5-ვე mobile მზადაა',x:'თუ აგვიანებთ: დატოვეთ მხოლოდ მთავარი ნაწილები.'},
+{b:15},
+{c:'Case Study იწყება, რაც არ უნდა იყოს',x:'თუ mobile დაუსრულებელია, ისე დატოვეთ და გადადით.'},
+{m:45,t:'Case Study',w:'სად: გვერდი 06',i:[['Cover და ლეპტოპის mockup'],['Problem და Solution'],['პერსონები და Empathy map'],['Sitemap და User Flow'],['Wireframe და მზა გვერდი გვერდიგვერდ'],['Design System'],['Desktop და Mobile ეკრანები, ტელეფონის mockup'],['რა ვისწავლე: 2-3 წინადადება']]},
+{m:15,t:'ბოლო შემოწმება',w:'სად: ყველა გვერდი',i:[['შეცდომები ტექსტში'],['სურათი ყველა ბარათში'],['Case Study შეინახეთ PDF-ად']]}];
+const K='museumgeo-plan-v1';let S={d:{},start:0};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
+const f=m=>{const h=Math.floor(m/60),r=m%60;return [h?h+' სთ':'',r||!h?r+' წთ':''].filter(Boolean).join(' ')};
+let sum=0;const T=[];
+D.forEach((x,k)=>{const L=$('list');
+ if(x.h){L.append(el('h2','',x.h),el('p','sub',x.s));return}
+ if(x.c){const c=el('div','cp');c.append(el('b','',f(sum)+': '+x.c),el('p','',x.x));L.append(c);return}
+ if(x.b){sum+=x.b;const c=el('div','buf');c.append(el('b','',x.b+' წუთი: სათადარიგო დრო'),el('p','','ჩამორჩენილი დაასრულეთ. თუ ყველაფერი მზადაა, გადადით შემდეგზე.'));L.append(c);return}
+ sum+=x.m;const s=el('section','task'),h=el('div','head');h.append(el('h3','',x.t),el('span','min',x.m+' წუთი'));s.append(h,el('p','where',x.w));
+ const bs=x.i.map((a,j)=>{const l=el('label'),b=el('input'),sp=el('span','',a[0]);b.type='checkbox';const id=k+'-'+j;b.checked=!!S.d[id];b.onchange=()=>{b.checked?S.d[id]=1:delete S.d[id];save();draw()};if(a[1])sp.append(el('small','',a[1]));l.append(b,sp);s.append(l);return b});
+ T.push({m:x.m,s,bs});L.append(s)});
+function draw(){let n=0,all=0,left=0;for(const t of T){const c=t.bs.filter(b=>b.checked).length;n+=c;all+=t.bs.length;left+=t.m*(1-c/t.bs.length);t.s.classList.toggle('done',c===t.bs.length)}
+ $('n').textContent=n+' / '+all;$('t').style.width=100*n/all+'%';$('left').textContent=f(Math.round(left))}
+function tick(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');$('go').hidden=!!S.start}
+$('go').onclick=()=>{S.start=Date.now();save();tick()};
+$('reset').onclick=()=>{if(confirm('ყველა მონიშვნა და დრო წაიშალოს?')){S={d:{},start:0};save();T.forEach(t=>t.bs.forEach(b=>b.checked=false));draw();tick()}};
+draw();tick();setInterval(tick,10000);document.documentElement.dataset.total=sum;
+</script>
+</body>
+</html>
