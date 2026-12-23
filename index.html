@@ -37,7 +37,7 @@ label:has(input:checked) small{display:none}
 <body>
 <div class="bar"><div>
 <span>შესრულდა <b id="n"></b></span><span class="track"><i id="t"></i></span><span>დარჩა <b id="left"></b></span>
-<span>გავიდა <b id="clock">0:00</b></span><button id="go">დაწყება</button>
+<span>გავიდა <b id="clock">0:00</b> <span id="state"></span></span><button id="go">დაწყება</button>
 </div></div>
 <main>
 <h1>MuseumGeo: 7-საათიანი გეგმა</h1>
@@ -120,7 +120,7 @@ const D=[
 {c:'Case Study იწყება, რაც არ უნდა იყოს',x:'თუ mobile დაუსრულებელია, ისე დატოვეთ და გადადით.'},
 {m:45,t:'Case Study',w:'სად: გვერდი 06',i:[['Cover და ლეპტოპის mockup'],['Problem და Solution'],['პერსონები და Empathy map'],['Sitemap და User Flow'],['Wireframe და მზა გვერდი გვერდიგვერდ'],['Design System'],['Desktop და Mobile ეკრანები, ტელეფონის mockup'],['რა ვისწავლე: 2-3 წინადადება']]},
 {m:15,t:'ბოლო შემოწმება',w:'სად: ყველა გვერდი',i:[['შეცდომები ტექსტში'],['სურათი ყველა ბარათში'],['Case Study შეინახეთ PDF-ად']]}];
-const K='museumgeo-plan-v1';let S={d:{},start:0};
+const K='museumgeo-plan-v1';let S={d:{},start:0,acc:0};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||'{}'))}catch(e){}
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id),el=(t,c,x)=>{const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n};
@@ -135,9 +135,10 @@ D.forEach((x,k)=>{const L=$('list');
  T.push({m:x.m,s,bs});L.append(s)});
 function draw(){let n=0,all=0,left=0;for(const t of T){const c=t.bs.filter(b=>b.checked).length;n+=c;all+=t.bs.length;left+=t.m*(1-c/t.bs.length);t.s.classList.toggle('done',c===t.bs.length)}
  $('n').textContent=n+' / '+all;$('t').style.width=100*n/all+'%';$('left').textContent=f(Math.round(left))}
-function tick(){const m=S.start?Math.floor((Date.now()-S.start)/60000):0;$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');$('go').hidden=!!S.start}
-$('go').onclick=()=>{S.start=Date.now();save();tick()};
-$('reset').onclick=()=>{if(confirm('ყველა მონიშვნა და დრო წაიშალოს?')){S={d:{},start:0};save();T.forEach(t=>t.bs.forEach(b=>b.checked=false));draw();tick()}};
+const spent=()=>(S.acc||0)+(S.start?Date.now()-S.start:0);
+function tick(){const m=Math.floor(spent()/60000);$('clock').textContent=Math.floor(m/60)+':'+String(m%60).padStart(2,'0');$('go').textContent=S.start?'პაუზა':spent()?'გაგრძელება':'დაწყება';$('state').textContent=!S.start&&spent()?'(პაუზა)':''}
+$('go').onclick=()=>{if(S.start){S.acc=spent();S.start=0}else S.start=Date.now();save();tick()};
+$('reset').onclick=()=>{if(confirm('ყველა მონიშვნა და დრო წაიშალოს?')){S={d:{},start:0,acc:0};save();T.forEach(t=>t.bs.forEach(b=>b.checked=false));draw();tick()}};
 draw();tick();setInterval(tick,10000);document.documentElement.dataset.total=sum;
 </script>
 </body>
